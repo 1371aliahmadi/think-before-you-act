@@ -28,36 +28,44 @@ def imagine_scores(judge, look, old, new, K, task):
 
 
 def run_moving(robot: Robot, K, speed, episodes, angles, policy, pool, judge, task_index):
-    """Runs all episodes of one task in groups of one per simulator."""
+    """Runs all episodes of one task; a simulator that is finished takes the next episode at once."""
     hold = (torch.tensor(DUMMY, dtype=torch.float32, device=policy.device) - policy.a_mean) / policy.a_std
-    for first in range(0, len(episodes), len(pool)):
-        group = episodes[first:first + len(pool)]
-        now, old = {}, {}
-        for w, e in enumerate(group):
+    waiting = list(range(len(episodes)))[::-1]
+    active, now, old = {}, {}, {}  # simulator -> episode, (obs, sentence, max_steps), rest of the old movement
+
+    def start(ws):
+        ws = [w for w in ws if waiting]
+        for w in ws:
+            i = waiting.pop()
+            e = active[w] = episodes[i]
             pool.send(w, "reset", e.suite, e.task_id, e.init_id, e.offset)
-        for w in range(len(group)):
+            pool.send(w, "motion", speed, angles[i])
+        for w in ws:
             now[w] = pool.recv(w)
-            pool.send(w, "motion", speed, angles[first + w])
             pool.recv(w)
             old[w] = hold.expand(K, 7)  # nothing planned yet: the arm waits
-        while now:
-            ws = sorted(now)
-            eps = [group[w] for w in ws]
-            look = policy.look([now[w][0] for w in ws], [now[w][1] for w in ws])
-            new = policy.suggest(look, policy.noise([seed_of(e, e.steps) for e in eps], robot.n, robot.others))
-            fixed, best = torch.stack([old[w] for w in ws]), [0] * len(ws)
-            if robot.pick == "imagine":
-                tasks = [task_index[(e.suite, e.task_id)] for e in eps]
-                best = imagine_scores(judge, look, fixed, new, K, tasks).argmax(1).tolist()
-            moves = policy.to_robot(fixed)
-            for j, w in enumerate(ws):
-                pool.send(w, "run", moves[j], False)
-                old[w] = new[j, best[j], K:2 * K]
-            for j, w in enumerate(ws):
-                obs, eps[j].success, _, eps[j].steps, _ = pool.recv(w)
-                eps[j].looks += 1
-                if eps[j].success or eps[j].steps >= now[w][2]:
-                    del now[w]
-                else:
-                    now[w] = (obs, *now[w][1:])
+
+    start(range(len(pool)))
+    while active:
+        ws = sorted(active)
+        eps = [active[w] for w in ws]
+        look = policy.look([now[w][0] for w in ws], [now[w][1] for w in ws])
+        new = policy.suggest(look, policy.noise([seed_of(e, e.steps) for e in eps], robot.n, robot.others))
+        fixed, best = torch.stack([old[w] for w in ws]), [0] * len(ws)
+        if robot.pick == "imagine":
+            tasks = [task_index[(e.suite, e.task_id)] for e in eps]
+            best = imagine_scores(judge, look, fixed, new, K, tasks).argmax(1).tolist()
+        moves = policy.to_robot(fixed)
+        for j, w in enumerate(ws):
+            pool.send(w, "run", moves[j], False)
+            old[w] = new[j, best[j], K:2 * K]
+        finished = []
+        for j, w in enumerate(ws):
+            obs, eps[j].success, _, eps[j].steps, _ = pool.recv(w)
+            eps[j].looks += 1
+            now[w] = (obs, *now[w][1:])
+            if eps[j].success or eps[j].steps >= now[w][2]:
+                del active[w]
+                finished.append(w)
+        start(finished)
     return episodes

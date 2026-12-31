@@ -36,3 +36,35 @@ Only the plain robot (1 suggestion) on the 30 tuning starts per task, never robo
 2. Tasks: from each of the two suites, the task with the highest average success over the 4 speeds (so there is room to fall).
 3. "Faster" is the highest tried speed at which these two tasks together keep at least half of their success at speed 0. "Slow" is half of it.
    If only 1 cm/s passes: 0.5 and 1. If no speed passes: only the delay is tested, as the plan says.
+
+## Step 7: the map (written 2026-12-31, after the tuning runs of the plain robot, before any final run)
+**Chosen by the rule above:** libero_goal 2 (74 of 120 tuning tests) and libero_object 4 (68 of 120; object 3 had 67, so this was close).
+Speeds 0, 2 and 4 cm/s: at 4 cm/s the two tasks keep 38 of the 43 successes they had at speed 0. All numbers: `results/step7_tuning.csv`.
+
+**Thinking times.** One step is 50 ms, so times are rounded to whole steps:
+| | robot B, per look | robot D, per look | like which computer |
+|---|---|---|---|
+| small | 2 steps (100 ms) | 3 steps (150 ms) | about 2 times faster than our laptop |
+| middle | 4 steps (200 ms) | 6 steps (300 ms) | our laptop (measured 194 and 279 ms) |
+| large | 8 steps (400 ms) | 12 steps (600 ms) | about 2 times slower |
+
+Both robots think all the time, so both use the computer 100%. D / B is 1.50 here and 1.43 when measured, because of the rounding: D waits 4.5% longer than it should. This helps B a little.
+
+**What is tested:** 1,800 tests, start set `final7`, the same 100 starts in all 9 fields and for both robots.
+**Main numbers:** (1) D - B over all 9 fields together; (2) the trend with thinking time; (3) the trend with speed. Each trend is the change of D - B
+from the smallest to the largest level on a straight line. 95% intervals from drawing whole starts (all 9 fields of a start together).
+A trend counts only if its interval does not contain 0. One field has 100 tests and shows only differences of about 20 points: a single field is a hint, not a result.
+
+**What we expect** (D - B in points)
+| | speed 0 | 2 cm/s | 4 cm/s |
+|---|---|---|---|
+| large | -3 | -8 | -12 |
+| middle | 0 | -3 | -6 |
+| small | +1 | 0 | -2 |
+
+Reason: D looks at an older picture, and its world model never saw a moving object in practice. So looking again should win more when thinking is slow and the object is fast.
+We expect the trends to be negative, but too small to be sure with 1,800 tests. Both robots should get worse with more delay.
+
+Not allowed after the run: other tasks, speeds, starts or another way to compute the trend.
+
+Bug check before the run: robot D on 4 tuning starts in the moving world, only to see that the code works (not used for any choice).

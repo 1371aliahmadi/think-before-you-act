@@ -11,20 +11,13 @@
    2
   ],
   [
-   "libero_goal",
-   6
-  ],
-  [
-   "libero_object",
-   3
-  ],
-  [
    "libero_object",
    4
-  ],
-  [
-   "libero_object",
-   7
   ]
+ ],
+ "speeds_cm_s": [
+  0,
+  2,
+  4
  ]
 }
