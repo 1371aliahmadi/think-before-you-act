@@ -8,6 +8,9 @@ GPU memory is the highest total of the whole GPU, desktop included, sampled ever
 | 1 | laptop | 2026-12-31 11:55 | 2026-12-31 12:10 | 15 | 5581 MiB | wrappers, tests, speed check. A first try with 8 simulators ran out of GPU memory; 5 is safe |
 | 2 | laptop | 2026-12-31 12:10 | 2026-12-31 13:33 | 83 | 4973 MiB | 40 tasks screened twice, 8 confirmed, 2,000 starts checked. The first screening went to 7750 MiB for a moment and was stopped by our own guard |
 | 4 | laptop | 2026-12-31 13:40 | 2026-12-31 13:55 | 16 | 4786 MiB | 100 runs to reach the moments, 720 tries |
+| 5a | laptop | 2026-12-31 13:55 | 2026-12-31 15:10 | 74 | 5057 MiB | 1,000 practice episodes |
+| 5b | laptop | 2026-12-31 15:10 | 2026-12-31 15:21 | 11 | 4001 MiB | world model and judges |
+| 6a | laptop | 2026-12-31 15:24 | 2026-12-31 15:31 | 7 | 2734 MiB | thinking time of the five robots |
 
 ## Measured in step 1 (laptop, RTX 4060, `results/step1_times.csv`, median of 60)
 | Work | ms |

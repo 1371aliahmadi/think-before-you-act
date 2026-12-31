@@ -1,0 +1,9 @@
+{
+ "world_millions": 5.249224,
+ "judge_millions": 3.418113,
+ "direct_millions": 3.422721,
+ "minutes": 10.9,
+ "looks": 21858,
+ "steps_train": 17389,
+ "steps_val": 3469
+}

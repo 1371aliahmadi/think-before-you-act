@@ -1,0 +1,4 @@
+judge,auc_inside_tasks,brier,brier_task_average,calibration_error
+"judge, real look",0.949,0.089,0.202,0.024
+"judge, imagined look (robot D)",0.946,0.091,0.202,0.032
+direct judge (robot E),0.942,0.089,0.202,0.026

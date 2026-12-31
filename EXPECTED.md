@@ -23,3 +23,9 @@ D - E, D - C and D - A are extra comparisons. We do not correct for several comp
 So our guess is: **no clear difference between D and B.** With 250 tests we can only see differences of about 12 points or more.
 
 Not allowed after the run: changing tasks, starts, the rule, the noise, or training the world model again and repeating the final test.
+
+**Added 2026-12-31 after step 5 and the time measurement, still before the final run:**
+- Robot B looks every 7 steps: 27.8 ms per step, robot D 27.9 ms (measured in tuning episodes, table in `results/step6_time.csv`).
+  The measurement itself ran with B at 7, 7, 6 steps, which gave B 4.6% more time than D; a look costs the same, so only the interval changed.
+- The judges know good from bad situations (0.95 on unseen scenes, 0.5 = guessing), but hardly rank the 8 suggestions of one moment
+  (right in 56% of the pairs for D, 36% for E; only 10 moments, so very uncertain). So we now expect D to be close to C and A.

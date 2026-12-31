@@ -1,0 +1,4 @@
+prediction,image_error,state_error
+nothing changes,0.3637,0.2352
+model,0.2182,0.0089
+shuffled actions,0.307,0.4223

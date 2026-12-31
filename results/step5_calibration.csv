@@ -1,0 +1,31 @@
+judge,bin,predicted,happened,n
+"judge, real look",0,0.013,0.023,1774
+"judge, real look",1,0.15,0.211,166
+"judge, real look",2,0.249,0.262,130
+"judge, real look",3,0.349,0.393,135
+"judge, real look",4,0.447,0.472,159
+"judge, real look",5,0.547,0.537,175
+"judge, real look",6,0.649,0.586,133
+"judge, real look",7,0.752,0.632,106
+"judge, real look",8,0.849,0.758,99
+"judge, real look",9,0.98,0.961,592
+"judge, imagined look (robot D)",0,0.01,0.024,1787
+"judge, imagined look (robot D)",1,0.144,0.239,142
+"judge, imagined look (robot D)",2,0.25,0.269,119
+"judge, imagined look (robot D)",3,0.351,0.306,121
+"judge, imagined look (robot D)",4,0.458,0.51,153
+"judge, imagined look (robot D)",5,0.554,0.582,220
+"judge, imagined look (robot D)",6,0.646,0.57,179
+"judge, imagined look (robot D)",7,0.742,0.649,97
+"judge, imagined look (robot D)",8,0.85,0.658,73
+"judge, imagined look (robot D)",9,0.984,0.962,578
+direct judge (robot E),0,0.01,0.024,1819
+direct judge (robot E),1,0.146,0.153,131
+direct judge (robot E),2,0.25,0.298,114
+direct judge (robot E),3,0.353,0.398,113
+direct judge (robot E),4,0.45,0.452,124
+direct judge (robot E),5,0.552,0.562,153
+direct judge (robot E),6,0.65,0.626,195
+direct judge (robot E),7,0.75,0.686,137
+direct judge (robot E),8,0.856,0.692,107
+direct judge (robot E),9,0.98,0.948,576

@@ -17,7 +17,7 @@ class Robot:
 
 ROBOTS = {
     "A": Robot("A"),
-    "B": Robot("B", every=(7, 7, 6)),  # 6.7 steps on average: same time per step as D, from step 1
+    "B": Robot("B", every=(7,)),  # same measured time per step as D (results/step6_time.csv)
     "C": Robot("C", n=8, pick="random"),
     "D": Robot("D", n=8, pick="imagine"),
     "E": Robot("E", n=8, pick="judge"),

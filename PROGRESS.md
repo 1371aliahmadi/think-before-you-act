@@ -19,3 +19,8 @@
 - **Works:** yes, a little. At 30 random moments, the best of 8 suggestions (chosen on 2 tries, scored on a fresh 3rd try) reaches 63.6%, a random one 59.9%. Gain: 3.8 points, 95% interval 0.8 to 7.3. This is for ONE choice in an episode; a robot chooses about 20 times.
 - **Does not work:** at 20 of 30 moments all 8 suggestions end equally often in success. Choosing cannot help there. If we score on the same tries, the gain looks like 9 points: that is mostly luck.
 - **Next:** step 5, practice episodes, then the world model and the judges.
+
+## Step 5, world model and judges (done 2026-12-31)
+- **Works:** 1,000 practice episodes (A 54%, C 50% success). On scenes it never saw, the world model is better than "nothing changes" (image error 0.22 against 0.36) and gets worse with shuffled actions (0.31), so it uses the actions. The judges know good from bad situations and are well calibrated (error about 0.03).
+- **Does not work:** the judges hardly know which of the 8 suggestions of ONE moment is better. For D 56% of the pairs are right, for E 36% (50% = guessing). Part of the high 0.95 is easy: late in an episode everybody can see how it goes.
+- **Next:** step 6, the experiment. Expected result and rule are in `EXPECTED.md`, committed before the run.
