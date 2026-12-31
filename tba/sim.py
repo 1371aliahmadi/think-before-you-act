@@ -42,7 +42,8 @@ class LiberoSim:
                 camera_heights=size, camera_widths=size, control_freq=20)
         self.env.seed(0)
         self.env.reset()
-        self.target = self.env.obj_of_interest[0]  # the object that must be moved
+        loose = self.env.env.objects_dict  # objects that can move freely, not cabinets or stoves
+        self.target = next((o for o in self.env.obj_of_interest if o in loose), None)  # the object that must be moved
         self.t = 0
 
     # ---------------------------------------------------------------- reset and step
@@ -50,7 +51,7 @@ class LiberoSim:
         """Start position number `init_id`; the target object is moved by `offset` metres on the table."""
         self.env.reset()
         self.env.set_init_state(self.init_states[init_id])
-        if np.any(np.asarray(offset) != 0):
+        if np.any(np.asarray(offset) != 0) and self.target:
             adr = self._target_qpos()
             self.env.sim.data.qpos[adr:adr + 2] += np.asarray(offset)
             self.env.sim.forward()
@@ -58,6 +59,25 @@ class LiberoSim:
             raw = self.env.step(DUMMY)[0]
         self.t = 0
         return self._obs(raw)
+
+    def start_problem(self, init_id, offset):
+        """Is this start physically fine? Returns "" or the reason: the object fell, tipped, or pushed something."""
+        poses = {}
+        for off in ((0.0, 0.0), offset):
+            self.reset(init_id, off)
+            if self.env.check_success():
+                return "already solved"
+            d, names = self.env.sim.data, list(self.env.env.objects_dict)
+            poses[off] = {n: (d.get_body_xpos(self.env.env.objects_dict[n].root_body).copy(),
+                              d.get_body_xmat(self.env.env.objects_dict[n].root_body)[2, 2]) for n in names}
+        still, moved = poses[(0.0, 0.0)], poses[offset]
+        for n in still:
+            want = still[n][0] + (np.array([*offset, 0.0]) if n == self.target else 0.0)
+            if np.abs(moved[n][0] - want).max() > 0.01:
+                return f"{n} moved by itself"
+            if abs(moved[n][1] - still[n][1]) > 0.02:
+                return f"{n} tipped"
+        return ""
 
     def step(self, action):
         """One 50 ms step. Returns (observation, success)."""

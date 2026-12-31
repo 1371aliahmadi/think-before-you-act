@@ -35,6 +35,10 @@ class Episode:
     looks: int = 0
     log: list = field(default_factory=list)     # per look: step, features, state, actions
     frames: list = field(default_factory=list)
+    state: dict = None                          # start from this saved moment instead of a start scene
+    first: np.ndarray = None                    # do these moves first (robot numbers), then let the robot decide
+    stop_at: int = None                         # stop at this step (used to reach a moment)
+    end_state: dict = None
 
 
 def seed_of(ep: Episode, t: int, salt: str = "") -> int:
@@ -62,7 +66,11 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
     def start(w):
         if waiting:
             ep = active[w] = episodes[waiting.pop()]
-            pool.send(w, "reset", ep.suite, ep.task_id, ep.init_id, ep.offset)
+            if ep.state is None:
+                pool.send(w, "reset", ep.suite, ep.task_id, ep.init_id, ep.offset)
+            else:
+                ep.steps = ep.state["t"]
+                pool.send(w, "restore", ep.suite, ep.task_id, ep.state)
 
     for w in range(len(pool)):
         start(w)
@@ -83,14 +91,25 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
             if record:
                 eps[j].log.append(dict(t=eps[j].steps, features=look.features[j].half().cpu().numpy(),
                                        state=look.state[j].cpu().numpy(), actions=chosen[j, :10].cpu().numpy()))
-            pool.send(w, "run", moves[j], video)
+            if eps[j].first is not None:
+                pool.send(w, "run", eps[j].first, video)
+                eps[j].first = None
+            else:
+                pool.send(w, "run", moves[j], video)
         for j, w in enumerate(ws):
             obs, success, _, t, frames = pool.recv(w)
             ep = eps[j]
             ep.success, ep.steps, ep.looks = success, t, ep.looks + 1
             ep.frames += frames
             now[w] = (obs, *now[w][1:])
-            if success or t >= now[w][2]:
+            if ep.stop_at is not None and t >= ep.stop_at and not success:
+                pool.send(w, "save")
+                ep.end_state = pool.recv(w)
+            if success or t >= now[w][2] or ep.end_state is not None:
+                if record:  # one last look, so the world model also sees how episodes end
+                    end = policy.look([obs], [now[w][1]])
+                    ep.log.append(dict(t=t, features=end.features[0].half().cpu().numpy(),
+                                       state=end.state[0].cpu().numpy(), actions=None))
                 if progress:
                     progress(ep)
                 del active[w]
