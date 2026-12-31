@@ -1,0 +1,6 @@
+what,median_ms,p5,p95,n,machine
+look_only,38.01,37.16,39.15,60,laptop RTX 4060
+one,189.09,188.24,191.21,60,laptop RTX 4060
+eight,283.68,281.82,285.66,60,laptop RTX 4060
+eight_imagine,286.62,284.79,288.36,60,laptop RTX 4060
+eight_judge,285.89,284.08,288.21,60,laptop RTX 4060

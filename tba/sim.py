@@ -1,0 +1,110 @@
+"""LIBERO as a small, exact simulator: reset to a chosen start, step, save the state, restore it.
+
+Uses LIBERO (MIT licence) and robosuite (MIT licence).
+"""
+import contextlib
+import copy
+import io
+import os
+
+import numpy as np
+import torch
+
+DUMMY = np.array([0, 0, 0, 0, 0, 0, -1.0])  # arm stays, gripper open
+MAX_STEPS = {"libero_spatial": 280, "libero_object": 280, "libero_goal": 300, "libero_10": 520}
+# robosuite reads every sensor on its own clock; without these a restored run reads other sub-steps
+CLOCK = ("_time_since_last_sample", "_current_delay", "_current_observed_value", "_sampled")
+SETTLE_STEPS = 10  # objects start slightly in the air, as in LeRobot
+
+
+def quat_to_axisangle(q):
+    """Quaternion (x, y, z, w) to rotation axis times angle."""
+    w = np.clip(q[3], -1.0, 1.0)
+    den = np.sqrt(max(1.0 - w * w, 0.0))
+    return np.zeros(3) if den < 1e-10 else q[:3] * 2.0 * np.arccos(w) / den
+
+
+class LiberoSim:
+    def __init__(self, suite: str, task_id: int, size: int = 256):
+        with contextlib.redirect_stdout(io.StringIO()):
+            from libero.libero import benchmark, get_libero_path
+            from libero.libero.envs import OffScreenRenderEnv
+
+            task_suite = benchmark.get_benchmark_dict()[suite]()
+        task = task_suite.get_task(task_id)
+        self.suite, self.task_id, self.language = suite, task_id, task.language
+        self.max_steps = MAX_STEPS[suite]
+        init_file = os.path.join(get_libero_path("init_states"), task.problem_folder, task.init_states_file)
+        self.init_states = np.asarray(torch.load(init_file, weights_only=False))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.env = OffScreenRenderEnv(
+                bddl_file_name=os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file),
+                camera_heights=size, camera_widths=size, control_freq=20)
+        self.env.seed(0)
+        self.env.reset()
+        self.target = self.env.obj_of_interest[0]  # the object that must be moved
+        self.t = 0
+
+    # ---------------------------------------------------------------- reset and step
+    def reset(self, init_id: int, offset=(0.0, 0.0)):
+        """Start position number `init_id`; the target object is moved by `offset` metres on the table."""
+        self.env.reset()
+        self.env.set_init_state(self.init_states[init_id])
+        if np.any(np.asarray(offset) != 0):
+            adr = self._target_qpos()
+            self.env.sim.data.qpos[adr:adr + 2] += np.asarray(offset)
+            self.env.sim.forward()
+        for _ in range(SETTLE_STEPS):
+            raw = self.env.step(DUMMY)[0]
+        self.t = 0
+        return self._obs(raw)
+
+    def step(self, action):
+        """One 50 ms step. Returns (observation, success)."""
+        raw = self.env.step(np.asarray(action, dtype=np.float64))[0]
+        self.t += 1
+        return self._obs(raw), bool(self.env.check_success())
+
+    # ---------------------------------------------------------------- save and restore
+    def save(self):
+        """Everything the next step depends on: physics, warm start, controller goal, gripper, sensor clocks."""
+        d, robot = self.env.sim.data, self.env.robots[0]
+        c = robot.controller
+        return dict(state=self.env.sim.get_state().flatten().copy(), warm=np.array(d.qacc_warmstart),
+                    ctrl=np.array(d.ctrl), t=self.t, grip=np.array(robot.gripper.current_action),
+                    goal_pos=None if c.goal_pos is None else np.array(c.goal_pos),
+                    goal_ori=None if c.goal_ori is None else np.array(c.goal_ori),
+                    clocks={k: {a: copy.deepcopy(getattr(o, a)) for a in CLOCK}
+                            for k, o in self.env.env._observables.items()})
+
+    def restore(self, s):
+        env, robot = self.env.env, self.env.robots[0]
+        env.timestep, env.done = 0, False
+        self.env.sim.set_state_from_flattened(s["state"])
+        d = self.env.sim.data
+        d.ctrl[:] = s["ctrl"]
+        self.env.sim.forward()
+        robot.controller.update(force=True)
+        robot.controller.goal_pos = None if s["goal_pos"] is None else s["goal_pos"].copy()
+        robot.controller.goal_ori = None if s["goal_ori"] is None else s["goal_ori"].copy()
+        robot.gripper.current_action = s["grip"].copy()
+        d.qacc_warmstart[:] = s["warm"]
+        self.t = s["t"]
+        for name, values in s["clocks"].items():
+            for a, v in values.items():
+                setattr(self.env.env._observables[name], a, copy.deepcopy(v))
+        return self._obs(self.env.env._get_observations())
+
+    # ---------------------------------------------------------------- helpers
+    def _target_qpos(self):
+        return self.env.sim.model.get_joint_qpos_addr(self.env.env.objects_dict[self.target].joints[0])[0]
+
+    def _obs(self, raw):
+        """Two images (turned by 180 degrees, as SmolVLA saw them in training) and the 8 robot numbers."""
+        state = np.concatenate([raw["robot0_eef_pos"], quat_to_axisangle(raw["robot0_eef_quat"]),
+                                raw["robot0_gripper_qpos"]]).astype(np.float32)
+        return dict(image=raw["agentview_image"][::-1, ::-1].copy(),
+                    wrist=raw["robot0_eye_in_hand_image"][::-1, ::-1].copy(), state=state)
+
+    def close(self):
+        self.env.close()

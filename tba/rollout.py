@@ -1,0 +1,100 @@
+"""The five robots and the loop that runs them: look, suggest, choose, move, repeat."""
+import zlib
+from dataclasses import dataclass, field
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Robot:
+    name: str
+    n: int = 1               # suggestions per look
+    every: int = 10          # steps between two looks
+    pick: str = "first"      # first | random | imagine | judge
+    others: float = 1.2      # noise size of suggestions 1 to 7
+
+
+ROBOTS = {
+    "A": Robot("A"),
+    "B": Robot("B", every=4),  # the interval is set from measured times before step 6
+    "C": Robot("C", n=8, pick="random"),
+    "D": Robot("D", n=8, pick="imagine"),
+    "E": Robot("E", n=8, pick="judge"),
+}
+
+
+@dataclass
+class Episode:
+    suite: str
+    task_id: int
+    init_id: int
+    offset: tuple = (0.0, 0.0)
+    seed: int = 0
+    success: bool = False
+    steps: int = 0
+    looks: int = 0
+    log: list = field(default_factory=list)     # per look: step, features, state, actions
+    frames: list = field(default_factory=list)
+
+
+def seed_of(ep: Episode, t: int, salt: str = "") -> int:
+    """The same start and the same step always give the same noise, for every robot."""
+    text = f"{ep.suite}|{ep.task_id}|{ep.init_id}|{ep.offset}|{ep.seed}|{t}|{salt}"
+    return zlib.crc32(text.encode())
+
+
+def choose(robot: Robot, look, actions, seeds, judge=None, task_index=None):
+    """Which of the N suggestions to do. actions: (B, N, 50, 7), normalised. Returns (B,) indices."""
+    if robot.pick == "first":
+        return np.zeros(len(actions), dtype=int)
+    if robot.pick == "random":
+        return np.array([np.random.default_rng(s).integers(robot.n) for s in seeds])
+    scores = judge.score(robot.pick, look, actions[:, :, :10], task_index)  # (B, N), higher is better
+    return scores.argmax(1).cpu().numpy()
+
+
+def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None, record=False, video=False,
+        progress=None):
+    """Run all episodes, several at a time. The world waits while the robot thinks. Fills in the episodes."""
+    waiting = sorted(range(len(episodes)), key=lambda i: (episodes[i].suite, episodes[i].task_id))[::-1]
+    active, now = {}, {}  # worker -> episode; worker -> (obs, sentence, max_steps)
+
+    def start(w):
+        if waiting:
+            ep = active[w] = episodes[waiting.pop()]
+            pool.send(w, "reset", ep.suite, ep.task_id, ep.init_id, ep.offset)
+
+    for w in range(len(pool)):
+        start(w)
+    fresh = set(active)
+    while active:
+        for w in sorted(fresh):
+            now[w] = pool.recv(w)
+        fresh = set()
+        ws = sorted(active)
+        eps = [active[w] for w in ws]
+        look = policy.look([now[w][0] for w in ws], [now[w][1] for w in ws])
+        actions = policy.suggest(look, policy.noise([seed_of(e, e.steps) for e in eps], robot.n, robot.others))
+        tasks = None if task_index is None else [task_index[(e.suite, e.task_id)] for e in eps]
+        best = choose(robot, look, actions, [seed_of(e, e.steps, "dice") for e in eps], judge, tasks)
+        chosen = actions[range(len(ws)), best]
+        moves = policy.to_robot(chosen)[:, :robot.every]
+        for j, w in enumerate(ws):
+            if record:
+                eps[j].log.append(dict(t=eps[j].steps, features=look.features[j].half().cpu().numpy(),
+                                       state=look.state[j].cpu().numpy(), actions=chosen[j, :10].cpu().numpy()))
+            pool.send(w, "run", moves[j], video)
+        for j, w in enumerate(ws):
+            obs, success, _, t, frames = pool.recv(w)
+            ep = eps[j]
+            ep.success, ep.steps, ep.looks = success, t, ep.looks + 1
+            ep.frames += frames
+            now[w] = (obs, *now[w][1:])
+            if success or t >= now[w][2]:
+                if progress:
+                    progress(ep)
+                del active[w]
+                start(w)
+                if w in active:
+                    fresh.add(w)
+    return episodes
