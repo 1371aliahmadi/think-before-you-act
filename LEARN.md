@@ -12,7 +12,7 @@ SmolVLA and our ACT both predict 50 moves; we do the first 10 and look again. Lo
 ACT (Zhao et al. 2023, [paper](https://arxiv.org/abs/2304.13705)) is a small transformer trained only on demonstrations. It gets a hidden "style" number (a CVAE), because two people do
 the same task in different ways. Loss = mean absolute error of the moves + a small penalty that keeps the style number simple.
 
-**Where.** Training options: `kaggle/train/job.py:46` (chunk 50, do 10). Loss: LeRobot `policies/act/modeling_act.py:148-163`. Doing only the first moves: `tba/rollout.py:113`.
+**Where.** Training options: `scripts/step3_train.py:19` (chunk 50, do 10). Loss: LeRobot `policies/act/modeling_act.py:148-163`. Doing only the first moves: `tba/rollout.py:113`.
 
 **Small example.** 300 steps per episode. Every 10 steps: 30 looks x 194 ms = 5.8 s of thinking. Every step: 300 x 194 ms = 58 s.
 ACT loss: true moves 0.2, 0.4; predicted 0.3, 0.1. Error = (0.1 + 0.3) / 2 = 0.2. Style penalty 0.01 x weight 10 = 0.1. Loss = 0.3.
@@ -83,7 +83,7 @@ Calibration: 10 cases with "0.7", 6 successes: error 0.1.
 ## 6. Fair comparison at equal time, and a world that does not wait
 **Idea.** "Eight suggestions beat one" is not a fair sentence when eight need more time. We measure milliseconds on one laptop and give robot B the same time per step, spent on looking more often.
 Then we go further: while the robot thinks, the world moves. The new movement comes K steps late. Its first K moves belong to the past, so we skip them; meanwhile the arm finishes the old movement.
-Longer thinking = older picture. This hurts most when the object moves.
+Longer thinking = older picture, and more moves done without looking. Our result (`results/step7_final7.png`): no difference shown up to 300 ms, but at 600 ms (D) against 400 ms (B) robot D loses 11 to 27 points, even when the object stands still.
 
 **Where.** Times: `results/step6_time.csv`, `scripts/step6_time.py`. Robots: `tba/rollout.py:18-24`. Delay: `tba/moving.py:30-71`, D imagines the rest of the old movement first (`tba/moving.py:14-27`). Moving object: `tba/sim.py:65-80`.
 
@@ -99,7 +99,7 @@ Delay: D thinks 279 ms = 5.6 steps, so K = 6 (300 ms). Object at 2 cm/s: it has 
 **Idea.** No teacher, only a *reward*: 1 when the task is solved, else 0. *Value* (Q) = how much reward we expect from here. *SAC* learns an actor (what to do) and two critics (how good is it), and pays a small bonus
 for staying random (*entropy*), so it keeps trying. Here SmolVLA is frozen. The agent only chooses the starting noise (idea: DSRL, [Wagenmaker et al. 2025](https://arxiv.org/abs/2506.15799)).
 
-**Where.** `tba/sac.py:34-41` actor, `47-62` one update, line 51 the target. Reward and data: `scripts/step8_rl.py:44-54`. Curve: `results/step8_rl_curve.csv`.
+**Where.** `tba/sac.py:46-53` actor, `59-74` one update, line 63 the target. Reward and data: `scripts/step8_rl.py:56-66`. Curve: `results/step8_rl_curve.csv`.
 
 **Small example.** Discount 0.98. Success at look 5: value at look 1 = 0.98 x 0.98 x 0.98 x 0.98 = 0.92. Earlier success is worth more.
 Target for one look without reward: critics say 0.70 and 0.60, take the careful one, 0.60. Bonus: 0.01 x 20 = 0.20. Target = 0 + 0.98 x (0.60 + 0.20) = 0.78.

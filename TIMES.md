@@ -13,6 +13,11 @@ GPU memory is the highest total of the whole GPU, desktop included, sampled ever
 | 6a | laptop | 2026-12-31 15:24 | 2026-12-31 15:31 | 7 | 2734 MiB | thinking time of the five robots |
 | 6b | laptop | 2026-12-31 15:31 | 2026-12-31 17:09 | 98 | 5095 MiB | the experiment, 1,250 tests, 4 simulators |
 | 7a | laptop | 2026-12-31 17:14 | 2026-12-31 18:07 | 53 | 4778 MiB | 600 tuning runs of the plain robot; PyTorch aborted once (its own memory manager), finished blocks were kept |
+| 7b | laptop | 2026-12-31 18:09 | 2026-12-31 22:52 | 283 | 5356 MiB | the map, 1,800 tests; stopped once for 20 minutes to test the offline jobs (one unfinished block was done again) |
+| 3 | laptop | 2026-12-31 22:52 | 2026-12-31 23:21 | 29 | 1992 MiB | ACT training, 20,000 steps |
+| 3 | laptop | 2026-12-31 23:21 | 2027-01-01 00:50 | 88 | 3268 MiB | SmolVLA training, 20,000 steps |
+| 3 | laptop | 2027-01-01 00:50 | 2027-01-01 00:51 | 2 | 4375 MiB | 50 tests for each model (ACT was tested at 23:21) |
+| 3 | Kaggle | 2026-12-31 13:09 | not used | over 330 | not known | same training on two T4; dropped, it had not finished after 5.5 hours |
 
 ## Measured in step 1 (laptop, RTX 4060, `results/step1_times.csv`, median of 60)
 | Work | ms |

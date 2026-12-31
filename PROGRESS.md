@@ -30,6 +30,16 @@
 - **Does not work:** D - B is +1.2 points, 95% interval -6.0 to 8.4. By our rule: **we could not show a difference.** That does not mean they are equal. No other pair is clearly different either. By task D - B goes from -18 (goal 6) to +20 points (object 7); that is 50 tests per task, so mostly luck is possible.
 - **Next:** step 7, the world keeps moving while the robot thinks.
 
+## Step 7, the world does not wait (done 2026-12-31, written up 2027-01-01)
+- **Works:** 1,800 tests, no crash. **Looking again (B) beats imagining (D) when thinking is slow.** Over all fields D - B = -6.6 points (95% interval -11.4 to -1.7). Trend from small to large thinking time: -17.0 points (-26.7 to -7.0). With small and middle thinking time we could not show a difference (-4 to +1 points per field); with large thinking time D loses 11 to 27 points.
+- **Does not work:** the speed axis is not clean. The object slides back and forth over 5 cm, so at 4 cm/s it is back at its start after 2.5 s, about when the gripper comes; at 2 cm/s it is then 5 cm away. Both robots are worst at 2 cm/s, and the reason is probably this and not the speed (`scripts/step7_position.py`). The speed trend (+2.0, -4.7 to 8.7) shows nothing. Our expected map was right about the direction with thinking time and wrong about speed; the drop came at the large time only and was bigger than expected.
+- **Next:** find out if D loses at large thinking time because of the longer delay or because of its choices (extra check on tuning starts). Then step 8 and the README.
+
+## Step 3, ACT and our own fine-tuned SmolVLA (done 2027-01-01, on the laptop)
+- **Works:** both were trained for 20,000 steps on the 49 demonstrations of "put the bowl on the plate". ACT 48 of 50, SmolVLA 48 of 50 (96%, interval 87 to 99% for each). Same 50 starts. Training: ACT 29 minutes, SmolVLA 88 minutes.
+- **Does not work:** the task is too easy to compare them. Each model fails on 2 starts, and not on the same ones. This says nothing about other tasks. The Kaggle training was dropped.
+- **Next:** step 8.
+
 ## Offline run (prepared 2026-12-31 19:00)
 - **Works:** all GPU jobs that are left run without internet with `./run_offline.sh start` (also `status` and `stop`). Every script was tried in a short form first. Finished jobs are skipped, half finished ones continue.
 - **Changed:** no more Kaggle. ACT and SmolVLA (step 3) are now trained on the laptop: same task, demonstrations and options as in the Kaggle job.
