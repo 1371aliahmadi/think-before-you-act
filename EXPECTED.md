@@ -29,3 +29,10 @@ Not allowed after the run: changing tasks, starts, the rule, the noise, or train
   The measurement itself ran with B at 7, 7, 6 steps, which gave B 4.6% more time than D; a look costs the same, so only the interval changed.
 - The judges know good from bad situations (0.95 on unseen scenes, 0.5 = guessing), but hardly rank the 8 suggestions of one moment
   (right in 56% of the pairs for D, 36% for E; only 10 moments, so very uncertain). So we now expect D to be close to C and A.
+
+## Step 7: how we choose the tasks and speeds (written 2026-12-31, before any run with a moving object)
+Only the plain robot (1 suggestion) on the 30 tuning starts per task, never robot D and never the final starts.
+1. All 5 tasks, middle thinking time (looks every 4 steps), object speeds 0, 1, 2 and 4 cm/s.
+2. Tasks: from each of the two suites, the task with the highest average success over the 4 speeds (so there is room to fall).
+3. "Faster" is the highest tried speed at which these two tasks together keep at least half of their success at speed 0. "Slow" is half of it.
+   If only 1 cm/s passes: 0.5 and 1. If no speed passes: only the delay is tested, as the plan says.

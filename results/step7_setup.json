@@ -1,0 +1,30 @@
+{
+ "speeds_to_try_cm_s": [
+  0,
+  1,
+  2,
+  4
+ ],
+ "tasks": [
+  [
+   "libero_goal",
+   2
+  ],
+  [
+   "libero_goal",
+   6
+  ],
+  [
+   "libero_object",
+   3
+  ],
+  [
+   "libero_object",
+   4
+  ],
+  [
+   "libero_object",
+   7
+  ]
+ ]
+}
