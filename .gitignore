@@ -1,0 +1,12 @@
+# private plan, data sets, weights, logs
+THINK_BEFORE_ACT_PROJECT.md
+/data/
+/runs/
+/logs/
+/kaggle_out/
+*.pt
+*.safetensors
+*.npz
+__pycache__/
+*.pyc
+.pytest_cache/
