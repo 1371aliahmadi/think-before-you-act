@@ -31,6 +31,18 @@ class SAC:
         self.opt_t = torch.optim.Adam([self.log_alpha], lr)
         self.gamma, self.target_entropy = gamma, target_entropy
 
+    def parts(self):
+        return dict(actor=self.actor, critics=self.critics, slow=self.slow, opt_a=self.opt_a, opt_c=self.opt_c, opt_t=self.opt_t)
+
+    def dump(self):
+        return dict(alpha=self.log_alpha.detach().clone(), **{k: v.state_dict() for k, v in self.parts().items()})
+
+    def load(self, saved):
+        with torch.no_grad():
+            self.log_alpha.copy_(saved["alpha"])
+        for k, v in self.parts().items():
+            v.load_state_dict(saved[k])
+
     def act(self, o, best=False):
         """Policy: a normal distribution squeezed into (-1, 1). Returns the action and its log probability."""
         mean, log_std = self.actor(o).chunk(2, -1)

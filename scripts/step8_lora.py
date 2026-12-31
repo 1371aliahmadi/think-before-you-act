@@ -3,6 +3,7 @@
 python scripts/step8_lora.py D    learn from robot D (8 suggestions, world model picks)
 python scripts/step8_lora.py A    control: learn from robot A's own successes, without any picking
 """
+import os
 import sys
 import time
 from dataclasses import replace
@@ -18,7 +19,9 @@ from tba.rollout import ROBOTS, run
 from tba.starts import starts, task_index
 from tba.workers import Pool
 
-TASK, STEPS, BATCH, LR = ("libero_object", 4), 1000, 8, 1e-4
+TEST = bool(os.environ.get("TEST"))
+TASK, STEPS, BATCH, LR = ("libero_object", 4), 5 if TEST else 1000, 8, 1e-4
+RUNS, RESULTS = ("runs/test", "runs/test") if TEST else ("runs", "results")
 
 
 def examples(episodes):
@@ -56,7 +59,7 @@ if __name__ == "__main__":
     name, begin = sys.argv[1], time.time()
     torch.manual_seed(0)
     policy, pool = Policy(), Pool(4)
-    eps = [replace(e, seed=20000 + e.seed, log=[]) for e in starts("practice", only=[TASK])]
+    eps = [replace(e, seed=20000 + e.seed, log=[]) for e in starts("practice", n=8 if TEST else None, only=[TASK])]
     run(ROBOTS[name], eps, policy, pool, imagination(), task_index(), record=True, images=True)
     pool.send(0, "reset", *TASK, 0, (0.0, 0.0))
     sentence = pool.recv(0)[1]
@@ -75,7 +78,7 @@ if __name__ == "__main__":
         torch.nn.utils.clip_grad_norm_(params, 10.0)
         opt.step()
         curve.append(loss.item())
-    pd.DataFrame(dict(step=range(STEPS), loss=curve)).round(5).to_csv(f"results/step8_lora_{name}_curve.csv", index=False)
-    torch.save({k: v for k, v in lora.state_dict().items() if "lora_" in k}, f"runs/lora_{name}.pt")
+    pd.DataFrame(dict(step=range(STEPS), loss=curve)).round(5).to_csv(f"{RESULTS}/step8_lora_{name}_curve.csv", index=False)
+    torch.save({k: v for k, v in lora.state_dict().items() if "lora_" in k}, f"{RUNS}/lora_{name}.pt")
     print("loss first 100 / last 100 steps:", np.mean(curve[:100]).round(4), np.mean(curve[-100:]).round(4),
           "| minutes", round((time.time() - begin) / 60, 1))

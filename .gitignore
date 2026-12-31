@@ -10,3 +10,4 @@ THINK_BEFORE_ACT_PROJECT.md
 __pycache__/
 *.pyc
 .pytest_cache/
+offline_status.txt

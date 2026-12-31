@@ -29,3 +29,8 @@
 - **Works:** 1,250 tests, same 250 starts for all five robots. D (imagines) 60.0%, B (looks again) 58.8%, A 56.4%, C 56.4%, E 53.6%. D and B think the same time per step (27.9 and 27.8 ms).
 - **Does not work:** D - B is +1.2 points, 95% interval -6.0 to 8.4. By our rule: **we could not show a difference.** That does not mean they are equal. No other pair is clearly different either. By task D - B goes from -18 (goal 6) to +20 points (object 7); that is 50 tests per task, so mostly luck is possible.
 - **Next:** step 7, the world keeps moving while the robot thinks.
+
+## Offline run (prepared 2026-12-31 19:00)
+- **Works:** all GPU jobs that are left run without internet with `./run_offline.sh start` (also `status` and `stop`). Every script was tried in a short form first. Finished jobs are skipped, half finished ones continue.
+- **Changed:** no more Kaggle. ACT and SmolVLA (step 3) are now trained on the laptop: same task, demonstrations and options as in the Kaggle job.
+- **Next:** when the run is over: write up steps 7, 3 and 8, then the README.

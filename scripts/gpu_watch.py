@@ -22,6 +22,15 @@ peak, stop, start = [used()], threading.Event(), time.time()
 job = subprocess.Popen(sys.argv[2:], start_new_session=True)  # own process group
 
 
+def end(sig, frame):  # somebody stops us: take the job along
+    os.killpg(job.pid, signal.SIGTERM)
+    sys.exit(143)
+
+
+for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+    signal.signal(sig, end)
+
+
 def watch():
     while not stop.wait(2):
         peak[0] = max(peak[0], used())
