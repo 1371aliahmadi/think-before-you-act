@@ -9,3 +9,8 @@
 - **Works:** LIBERO and SmolVLA run without a screen. Our SmolVLA code gives exactly the same numbers as LeRobot. A saved simulator state continues exactly as before. 20 of 20 successes on LIBERO-Object task 0.
 - **Does not work:** 8 simulators at once need too much GPU memory, so we use 5. Task 0 is much too easy for our question.
 - **Next:** step 2, find 5 tasks with room (30 to 80% success) and fix all start positions.
+
+## Step 2, tasks and start positions (done 2026-12-31)
+- **Works:** we tested robot A on all 40 LIBERO tasks. On many tasks it is too good, so we move the object by 0 to 5 cm. A rule, fixed before the last run, chose 5 tasks where robot A reaches 50 to 60% (30 practice starts each). All start positions are fixed in `results/starts.csv`: practice, tuning and three final sets, no scene in two sets. The final sets have not been run.
+- **Does not work:** Kaggle needs about 40 s for one simulated episode, the laptop 2 s. So Kaggle only trains models, and all simulation runs on the laptop. One public data set has a wrong index; we use `lerobot/libero`, where we checked all 1,693 demonstrations.
+- **Next:** step 3 trains on Kaggle now; at the same time step 4, the ceiling test, runs on the laptop.

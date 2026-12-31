@@ -16,7 +16,7 @@ def machine():
 
 def row(robot, e, **more):
     return dict(robot=robot.name, suite=e.suite, task=e.task_id, init=e.init_id, dx=e.offset[0], dy=e.offset[1], seed=e.seed,
-                success=int(e.success), steps=e.steps, looks=e.looks, n=robot.n, every=str(robot.every), pick=robot.pick,
+                success=int(e.success), steps=e.steps, looks=e.looks, n=robot.n, every=round(sum(robot.every) / len(robot.every), 2), pick=robot.pick,
                 machine=machine(), **more)
 
 

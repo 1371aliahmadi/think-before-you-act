@@ -1,4 +1,5 @@
 """The five robots and the loop that runs them: look, suggest, choose, move, repeat."""
+import time
 import zlib
 from dataclasses import dataclass, field
 
@@ -9,14 +10,14 @@ import numpy as np
 class Robot:
     name: str
     n: int = 1               # suggestions per look
-    every: int = 10          # steps between two looks
+    every: tuple = (10,)     # steps between two looks; (7, 6) means 7, 6, 7, 6, ...
     pick: str = "first"      # first | random | imagine | judge
     others: float = 1.2      # noise size of suggestions 1 to 7
 
 
 ROBOTS = {
     "A": Robot("A"),
-    "B": Robot("B", every=4),  # the interval is set from measured times before step 6
+    "B": Robot("B", every=(7, 7, 6)),  # 6.7 steps on average: same time per step as D, from step 1
     "C": Robot("C", n=8, pick="random"),
     "D": Robot("D", n=8, pick="imagine"),
     "E": Robot("E", n=8, pick="judge"),
@@ -58,8 +59,11 @@ def choose(robot: Robot, look, actions, seeds, judge=None, task_index=None):
 
 
 def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None, record=False, video=False,
-        progress=None):
-    """Run all episodes, several at a time. The world waits while the robot thinks. Fills in the episodes."""
+        progress=None, times=None):
+    """Run all episodes, several at a time. The world waits while the robot thinks. Fills in the episodes.
+
+    times: a list that receives the ms of every look (only meaningful with one simulator).
+    """
     waiting = sorted(range(len(episodes)), key=lambda i: (episodes[i].suite, episodes[i].task_id))[::-1]
     active, now = {}, {}  # worker -> episode; worker -> (obs, sentence, max_steps)
 
@@ -79,6 +83,7 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
         for w in sorted(fresh):
             now[w] = pool.recv(w)
         fresh = set()
+        clock = time.perf_counter()
         ws = sorted(active)
         eps = [active[w] for w in ws]
         look = policy.look([now[w][0] for w in ws], [now[w][1] for w in ws])
@@ -86,7 +91,9 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
         tasks = None if task_index is None else [task_index[(e.suite, e.task_id)] for e in eps]
         best = choose(robot, look, actions, [seed_of(e, e.steps, "dice") for e in eps], judge, tasks)
         chosen = actions[range(len(ws)), best]
-        moves = policy.to_robot(chosen)[:, :robot.every]
+        moves = policy.to_robot(chosen)
+        if times is not None:
+            times.append((time.perf_counter() - clock) * 1000)
         for j, w in enumerate(ws):
             if record:
                 eps[j].log.append(dict(t=eps[j].steps, features=look.features[j].half().cpu().numpy(),
@@ -95,7 +102,7 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
                 pool.send(w, "run", eps[j].first, video)
                 eps[j].first = None
             else:
-                pool.send(w, "run", moves[j], video)
+                pool.send(w, "run", moves[j][:robot.every[eps[j].looks % len(robot.every)]], video)
         for j, w in enumerate(ws):
             obs, success, _, t, frames = pool.recv(w)
             ep = eps[j]

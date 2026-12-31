@@ -32,6 +32,8 @@ def _worker(pipe, size):
                     if success or sim.t >= sim.max_steps:
                         break
                 pipe.send((obs, success, done_steps, sim.t, frames))
+            elif cmd == "motion":  # args: speed, angle
+                pipe.send(sim.set_motion(*args))
             elif cmd == "save":
                 pipe.send(sim.save())
             elif cmd == "restore":  # args: suite, task_id, saved state

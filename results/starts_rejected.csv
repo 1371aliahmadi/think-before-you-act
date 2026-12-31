@@ -1,0 +1,5 @@
+set,suite,task,init,dx,dy,why
+practice,libero_goal,2,0,0.0256,0.0065,akita_black_bowl_1 moved by itself
+practice,libero_goal,2,1,0.0442,0.0193,akita_black_bowl_1 moved by itself
+practice,libero_goal,2,0,0.0455,-0.0157,wine_bottle_1 moved by itself
+final7,libero_goal,2,35,-0.0132,-0.0453,wine_bottle_1 moved by itself

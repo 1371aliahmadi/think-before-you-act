@@ -44,7 +44,7 @@ class LiberoSim:
         self.env.reset()
         loose = self.env.env.objects_dict  # objects that can move freely, not cabinets or stoves
         self.target = next((o for o in self.env.obj_of_interest if o in loose), None)  # the object that must be moved
-        self.t = 0
+        self.t, self.velocity, self.carried = 0, None, False
 
     # ---------------------------------------------------------------- reset and step
     def reset(self, init_id: int, offset=(0.0, 0.0)):
@@ -58,7 +58,26 @@ class LiberoSim:
         for _ in range(SETTLE_STEPS):
             raw = self.env.step(DUMMY)[0]
         self.t = 0
+        self.velocity, self.carried = None, False
         return self._obs(raw)
+
+    # ---------------------------------------------------------------- a target object that moves (step 7)
+    def set_motion(self, speed, angle, reach=0.05):
+        """The target slides back and forth on the table: `speed` in m/s, `reach` metres to each side of its start."""
+        adr = self._target_qpos()
+        self.velocity = None if speed == 0 else speed * np.array([np.cos(angle), np.sin(angle)])
+        self.origin, self.reach = np.array(self.env.sim.data.qpos[adr:adr + 3]), reach
+
+    def _slide(self):
+        """One 50 ms slide. Pauses while the gripper touches the object, ends for good once it was lifted by 2 cm."""
+        adr, q, env = self._target_qpos(), self.env.sim.data.qpos, self.env.env
+        self.carried |= q[adr + 2] - self.origin[2] > 0.02
+        if self.carried or env.check_contact(env.robots[0].gripper, env.objects_dict[self.target]):
+            return
+        way = float((q[adr:adr + 2] - self.origin[:2]) @ self.velocity) / np.linalg.norm(self.velocity)
+        if way > self.reach:  # turn around at both ends
+            self.velocity = -self.velocity
+        q[adr:adr + 2] += self.velocity * 0.05
 
     def start_problem(self, init_id, offset):
         """Is this start physically fine? Returns "" or the reason: the object fell, tipped, or pushed something."""
@@ -81,6 +100,8 @@ class LiberoSim:
 
     def step(self, action):
         """One 50 ms step. Returns (observation, success)."""
+        if self.velocity is not None:
+            self._slide()
         raw = self.env.step(np.asarray(action, dtype=np.float64))[0]
         self.t += 1
         return self._obs(raw), bool(self.env.check_success())
