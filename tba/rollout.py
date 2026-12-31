@@ -59,9 +59,11 @@ def choose(robot: Robot, look, actions, seeds, judge=None, task_index=None):
 
 
 def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None, record=False, video=False,
-        progress=None, times=None):
+        progress=None, times=None, steer=None, images=False):
     """Run all episodes, several at a time. The world waits while the robot thinks. Fills in the episodes.
 
+    steer: a function (look, noise) -> noise, used by the reinforcement learning of step 8.
+    images: also keep the camera images of every look in the log.
     times: a list that receives the ms of every look (only meaningful with one simulator).
     """
     waiting = sorted(range(len(episodes)), key=lambda i: (episodes[i].suite, episodes[i].task_id))[::-1]
@@ -87,7 +89,10 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
         ws = sorted(active)
         eps = [active[w] for w in ws]
         look = policy.look([now[w][0] for w in ws], [now[w][1] for w in ws])
-        actions = policy.suggest(look, policy.noise([seed_of(e, e.steps) for e in eps], robot.n, robot.others))
+        noise = policy.noise([seed_of(e, e.steps) for e in eps], robot.n, robot.others)
+        if steer:
+            noise = steer(look, noise)
+        actions = policy.suggest(look, noise)
         tasks = None if task_index is None else [task_index[(e.suite, e.task_id)] for e in eps]
         best = choose(robot, look, actions, [seed_of(e, e.steps, "dice") for e in eps], judge, tasks)
         chosen = actions[range(len(ws)), best]
@@ -97,7 +102,10 @@ def run(robot: Robot, episodes: list, policy, pool, judge=None, task_index=None,
         for j, w in enumerate(ws):
             if record:
                 eps[j].log.append(dict(t=eps[j].steps, features=look.features[j].half().cpu().numpy(),
-                                       state=look.state[j].cpu().numpy(), actions=chosen[j, :10].cpu().numpy()))
+                                       state=look.state[j].cpu().numpy(), actions=chosen[j, :10].cpu().numpy(),
+                                       noise=noise[j, best[j], :10, :7].cpu().numpy()))
+                if images:
+                    eps[j].log[-1].update(image=now[w][0]["image"], wrist=now[w][0]["wrist"], raw_state=now[w][0]["state"])
             if eps[j].first is not None:
                 pool.send(w, "run", eps[j].first, video)
                 eps[j].first = None

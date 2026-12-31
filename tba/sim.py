@@ -98,6 +98,24 @@ class LiberoSim:
                 return f"{n} tipped"
         return ""
 
+    def path_problem(self, init_id, offset, angle, speed=0.04):
+        """Can the target slide once back and forth while the arm waits, without tipping or pushing something?"""
+        self.reset(init_id, offset)
+        env, d = self.env.env, self.env.sim.data
+        body = lambda n: env.objects_dict[n].root_body
+        pos = {n: d.get_body_xpos(body(n)).copy() for n in env.objects_dict}
+        up = d.get_body_xmat(body(self.target))[2, 2]
+        self.set_motion(speed, angle)
+        for _ in range(int(4 * self.reach / speed / 0.05) + 1):
+            self.step(DUMMY)
+        for n in pos:
+            shift = np.abs(d.get_body_xpos(body(n)) - pos[n])
+            if n != self.target and shift.max() > 0.01:
+                return f"pushed {n}"
+        if self.carried or abs(d.get_body_xmat(body(self.target))[2, 2] - up) > 0.02:
+            return "target tipped or was lifted"
+        return ""
+
     def step(self, action):
         """One 50 ms step. Returns (observation, success)."""
         if self.velocity is not None:

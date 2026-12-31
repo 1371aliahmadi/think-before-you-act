@@ -14,3 +14,8 @@
 - **Works:** we tested robot A on all 40 LIBERO tasks. On many tasks it is too good, so we move the object by 0 to 5 cm. A rule, fixed before the last run, chose 5 tasks where robot A reaches 50 to 60% (30 practice starts each). All start positions are fixed in `results/starts.csv`: practice, tuning and three final sets, no scene in two sets. The final sets have not been run.
 - **Does not work:** Kaggle needs about 40 s for one simulated episode, the laptop 2 s. So Kaggle only trains models, and all simulation runs on the laptop. One public data set has a wrong index; we use `lerobot/libero`, where we checked all 1,693 demonstrations.
 - **Next:** step 3 trains on Kaggle now; at the same time step 4, the ceiling test, runs on the laptop.
+
+## Step 4, can picking help at all? (done 2026-12-31)
+- **Works:** yes, a little. At 30 random moments, the best of 8 suggestions (chosen on 2 tries, scored on a fresh 3rd try) reaches 63.6%, a random one 59.9%. Gain: 3.8 points, 95% interval 0.8 to 7.3. This is for ONE choice in an episode; a robot chooses about 20 times.
+- **Does not work:** at 20 of 30 moments all 8 suggestions end equally often in success. Choosing cannot help there. If we score on the same tries, the gain looks like 9 points: that is mostly luck.
+- **Next:** step 5, practice episodes, then the world model and the judges.

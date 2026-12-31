@@ -1,0 +1,7 @@
+what,mean,low,high
+random suggestion,0.599,0.436,0.751
+suggestion 0 (normal noise),0.633,0.456,0.8
+"best of 8, fresh try",0.636,0.469,0.792
+"best of 8, same tries (too good)",0.689,0.522,0.844
+gain: best of 8 minus random,0.038,0.008,0.073
+moments where the suggestions differ at all,0.333,,
