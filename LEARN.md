@@ -12,7 +12,7 @@ SmolVLA and our ACT both predict 50 moves; we do the first 10 and look again. Lo
 ACT (Zhao et al. 2023, [paper](https://arxiv.org/abs/2304.13705)) is a small transformer trained only on demonstrations. It gets a hidden "style" number (a CVAE), because two people do
 the same task in different ways. Loss = mean absolute error of the moves + a small penalty that keeps the style number simple.
 
-**Where.** Training options: `scripts/step3_train.py:19` (chunk 50, do 10). Loss: LeRobot `policies/act/modeling_act.py:148-163`. Doing only the first moves: `tba/rollout.py:113`.
+**Where.** Training options: `scripts/step3_train.py:18` (chunk 50, do 10). Loss: LeRobot `policies/act/modeling_act.py:148-163`. Doing only the first moves: `tba/rollout.py:113`.
 
 **Small example.** 300 steps per episode. Every 10 steps: 30 looks x 194 ms = 5.8 s of thinking. Every step: 300 x 194 ms = 58 s.
 ACT loss: true moves 0.2, 0.4; predicted 0.3, 0.1. Error = (0.1 + 0.3) / 2 = 0.2. Style penalty 0.01 x weight 10 = 0.1. Loss = 0.3.
@@ -85,12 +85,12 @@ Calibration: 10 cases with "0.7", 6 successes: error 0.1.
 Then we go further: while the robot thinks, the world moves. The new movement comes K steps late. Its first K moves belong to the past, so we skip them; meanwhile the arm finishes the old movement.
 Longer thinking = older picture, and more moves done without looking. Our result (`results/step7_final7.png`): no difference shown up to 300 ms, but at 600 ms (D) against 400 ms (B) robot D loses 11 to 27 points, even when the object stands still.
 
-**Where.** Times: `results/step6_time.csv`, `scripts/step6_time.py`. Robots: `tba/rollout.py:18-24`. Delay: `tba/moving.py:30-71`, D imagines the rest of the old movement first (`tba/moving.py:14-27`). Moving object: `tba/sim.py:65-80`.
+**Where.** Times: `results/step6_time.csv`, `scripts/step6_time.py`. Robots: `tba/rollout.py:18-24`. Delay: `tba/moving.py:30-73`, D imagines the rest of the old movement first (`tba/moving.py:14-27`). Moving object: `tba/sim.py:65-80`.
 
 **Small example.** D: 278.9 ms every 10 steps = 27.9 ms per step. B: 194.4 ms per look, so it may look every 194.4 / 27.9 = 7.0 steps.
 Delay: D thinks 279 ms = 5.6 steps, so K = 6 (300 ms). Object at 2 cm/s: it has moved 0.6 cm when the new movement starts, and 1.2 cm when that movement ends.
 
-**Change one thing.** In `tba/moving.py:61` do not skip the late moves: `new[j, best[j], :K]` in place of `[K:2 * K]`. What happens to the arm, and at which K is it worst?
+**Change one thing.** In `tba/moving.py:63` do not skip the late moves: `new[j, best[j], :K]` in place of `[K:2 * K]`. What happens to the arm, and at which K is it worst?
 
 **Interview.** (1) Why measure ms and not the number of network calls? (2) Your faster computer needs 100 ms instead of 279 ms. Which robot gains more, and why?
 

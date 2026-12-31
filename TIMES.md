@@ -17,7 +17,7 @@ GPU memory is the highest total of the whole GPU, desktop included, sampled ever
 | 3 | laptop | 2026-12-31 22:52 | 2026-12-31 23:21 | 29 | 1992 MiB | ACT training, 20,000 steps |
 | 3 | laptop | 2026-12-31 23:21 | 2027-01-01 00:50 | 88 | 3268 MiB | SmolVLA training, 20,000 steps |
 | 3 | laptop | 2027-01-01 00:50 | 2027-01-01 00:51 | 2 | 4375 MiB | 50 tests for each model (ACT was tested at 23:21) |
-| 3 | Kaggle | 2026-12-31 13:09 | not used | over 330 | not known | same training on two T4; dropped, it had not finished after 5.5 hours |
+| 3 | Kaggle | 2026-12-31 13:09 | not used | over 330 | not known | same training on two T4; dropped after 5.5 hours without a result, later cancelled |
 
 ## Measured in step 1 (laptop, RTX 4060, `results/step1_times.csv`, median of 60)
 | Work | ms |

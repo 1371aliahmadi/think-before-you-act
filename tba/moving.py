@@ -55,6 +55,8 @@ def run_moving(robot: Robot, K, speed, episodes, angles, policy, pool, judge, ta
         if robot.pick == "imagine":
             tasks = [task_index[(e.suite, e.task_id)] for e in eps]
             best = imagine_scores(judge, look, fixed, new, K, tasks).argmax(1).tolist()
+        elif robot.pick == "random":
+            best = [int(np.random.default_rng(seed_of(e, e.steps, "dice")).integers(robot.n)) for e in eps]
         moves = policy.to_robot(fixed)
         for j, w in enumerate(ws):
             pool.send(w, "run", moves[j], False)
