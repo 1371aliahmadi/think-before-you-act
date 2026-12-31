@@ -24,3 +24,8 @@
 - **Works:** 1,000 practice episodes (A 54%, C 50% success). On scenes it never saw, the world model is better than "nothing changes" (image error 0.22 against 0.36) and gets worse with shuffled actions (0.31), so it uses the actions. The judges know good from bad situations and are well calibrated (error about 0.03).
 - **Does not work:** the judges hardly know which of the 8 suggestions of ONE moment is better. For D 56% of the pairs are right, for E 36% (50% = guessing). Part of the high 0.95 is easy: late in an episode everybody can see how it goes.
 - **Next:** step 6, the experiment. Expected result and rule are in `EXPECTED.md`, committed before the run.
+
+## Step 6, the experiment (done 2026-12-31)
+- **Works:** 1,250 tests, same 250 starts for all five robots. D (imagines) 60.0%, B (looks again) 58.8%, A 56.4%, C 56.4%, E 53.6%. D and B think the same time per step (27.9 and 27.8 ms).
+- **Does not work:** D - B is +1.2 points, 95% interval -6.0 to 8.4. By our rule: **we could not show a difference.** That does not mean they are equal. No other pair is clearly different either. By task D - B goes from -18 (goal 6) to +20 points (object 7); that is 50 tests per task, so mostly luck is possible.
+- **Next:** step 7, the world keeps moving while the robot thinks.

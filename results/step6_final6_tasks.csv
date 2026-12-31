@@ -1,0 +1,6 @@
+suite,task,A,B,C,D,E
+libero_goal,2,0.52,0.66,0.58,0.56,0.62
+libero_goal,6,0.58,0.6,0.5,0.42,0.38
+libero_object,3,0.66,0.64,0.58,0.68,0.68
+libero_object,4,0.62,0.54,0.6,0.64,0.66
+libero_object,7,0.44,0.5,0.56,0.7,0.34
