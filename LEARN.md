@@ -96,13 +96,17 @@ Delay: D thinks 279 ms = 5.6 steps, so K = 6 (300 ms). Object at 2 cm/s: it has 
 
 ---
 ## 7. Reinforcement learning: reward, value, SAC
-**Idea.** No teacher, only a *reward*: 1 when the task is solved, else 0. *Value* (Q) = how much reward we expect from here. *SAC* learns an actor (what to do) and two critics (how good is it), and pays a small bonus
+**Idea.** No teacher, only a *reward*: 1 when the task is solved, else 0. *Value* (Q) = how much reward we expect from here. *SAC* learns an actor (what to do) and two critics (how good is it), and pays the actor a small bonus
 for staying random (*entropy*), so it keeps trying. Here SmolVLA is frozen. The agent only chooses the starting noise (idea: DSRL, [Wagenmaker et al. 2025](https://arxiv.org/abs/2506.15799)).
 
-**Where.** `tba/sac.py:46-53` actor, `59-74` one update, line 63 the target. Reward and data: `scripts/step8_rl.py:56-66`. Curve: `results/step8_rl_curve.csv`.
+**Where.** `tba/sac.py:46-53` actor, `59-74` one update, line 63 the target. Reward and data: `scripts/step8_rl.py:56-66`. Curves: `results/step8_rl_curves.png`.
 
 **Small example.** Discount 0.98. Success at look 5: value at look 1 = 0.98 x 0.98 x 0.98 x 0.98 = 0.92. Earlier success is worth more.
-Target for one look without reward: critics say 0.70 and 0.60, take the careful one, 0.60. Bonus: 0.01 x 20 = 0.20. Target = 0 + 0.98 x (0.60 + 0.20) = 0.78.
+Target for one look without reward: critics say 0.70 and 0.60, take the careful one, 0.60. Target = 0 + 0.98 x 0.60 = 0.59.
+(Normal SAC also adds the entropy bonus to the target. We left it out, so Q stays a chance of success.)
+
+**What went wrong first.** The critic learns from its own guesses. If it guesses too high for a noise it never tried, the actor goes there and the next target is too high again. In run 1 the value grew to 326 (the reward is at most 1) and success fell to 0%.
+Run 2 cuts the target to 0..1 and keeps the actor closer to normal noise: no collapse. Its best test was 26 of 30 (87%), but on fresh starts it got 75%. The best of 12 noisy tests is partly luck, see lesson 8.
 
 **Change one thing.** `tba/sac.py:14`: `SCALE = 1.0`. The agent may only choose small noise. Does it learn faster, and is its best result lower?
 

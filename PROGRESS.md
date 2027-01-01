@@ -44,3 +44,16 @@
 - **Works:** all GPU jobs that are left run without internet with `./run_offline.sh start` (also `status` and `stop`). Every script was tried in a short form first. Finished jobs are skipped, half finished ones continue.
 - **Changed:** no more Kaggle. ACT and SmolVLA (step 3) are now trained on the laptop: same task, demonstrations and options as in the Kaggle job.
 - **Next:** when the run is over: write up steps 7, 3 and 8, then the README.
+
+## Step 7, extra check (done 2027-01-01)
+- **Works:** 720 tests, object at rest, large thinking time. B (8 steps per look) 42.8%, A with D's 12 steps 29.4%, C 22.8%, D 26.7%. The longer delay alone costs 13.3 points (95% interval 2.2 to 24.4). Picking does not win it back: D - A = -2.8 (-10.6 to 4.4).
+- **Does not work:** we added this check after seeing the map and ran it on tuning starts, so it is only a hint. The first try crashed: two simulators ended together with one start left. The map did not have this problem (it would have crashed too).
+
+## Step 8, learning from practice (done 2027-01-01, about 5 of 8 GPU hours)
+- **Works:** the second SAC run did not collapse. Final test, 50 starts x 3 seeds: A 69.3%, A with learned noise 74.7%, A with LoRA from D 63.3%, A with LoRA from A 65.3%.
+- **Does not work:** no clear gain. Learned noise - A = +5.3 points (-7.3 to 16.7). LoRA from D -6.0 (-14.7 to 2.0), LoRA from A -4.0 (-10.0 to 2.0). The LoRA loss went down, but success did not go up. SAC run 1 failed: values grew to 326 although the reward is at most 1, and success fell to 0%. Curves: `results/step8_rl_curves.png`.
+- **Also:** the SAC agent was chosen by its best tuning test, 87%. On the final starts it got 75%. The best of many tests looks better than it is.
+
+## Step 9, README and lessons (done 2027-01-01)
+- **Works:** README, one film with A, B and D, 8 lessons in `LEARN.md`, versions in `requirements.txt`. The repo is private.
+- **Next:** nothing is open. Before making the repo public, search the literature again. Good follow-ups: a clean speed test (object always at the same place when the gripper comes) and a world model that has seen sliding objects.

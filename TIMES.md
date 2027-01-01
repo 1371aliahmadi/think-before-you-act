@@ -17,6 +17,12 @@ GPU memory is the highest total of the whole GPU, desktop included, sampled ever
 | 3 | laptop | 2026-12-31 22:52 | 2026-12-31 23:21 | 29 | 1992 MiB | ACT training, 20,000 steps |
 | 3 | laptop | 2026-12-31 23:21 | 2027-01-01 00:50 | 88 | 3268 MiB | SmolVLA training, 20,000 steps |
 | 3 | laptop | 2027-01-01 00:50 | 2027-01-01 00:51 | 2 | 4375 MiB | 50 tests for each model (ACT was tested at 23:21) |
+| 8a | laptop | 2027-01-01 00:51 | 2027-01-01 02:37 | 106 | 7325 MiB | SAC run 1: failed, and stopped by our memory guard (limit 7300) |
+| 8b | laptop | 2027-01-01 02:37 | 2027-01-01 03:06 | 30 | 5062 MiB | LoRA on successes of D |
+| 8b | laptop | 2027-01-01 03:06 | 2027-01-01 03:22 | 16 | 4788 MiB | LoRA on successes of A |
+| 7d | laptop | 2027-01-01 03:34 | 2027-01-01 04:29 | 55 | 5090 MiB | why D loses, 720 tests (a first try stopped after 4 minutes: bug in our code) |
+| 8a | laptop | 2027-01-01 04:29 | 2027-01-01 06:29 | 120 | 4872 MiB | SAC run 2 |
+| 8c | laptop | 2027-01-01 06:29 | 2027-01-01 06:53 | 24 | 5706 MiB | final comparison of step 8, 600 tests |
 | 3 | Kaggle | 2026-12-31 13:09 | not used | over 330 | not known | same training on two T4; dropped after 5.5 hours without a result, later cancelled |
 
 ## Measured in step 1 (laptop, RTX 4060, `results/step1_times.csv`, median of 60)

@@ -1,0 +1,5 @@
+robot,success,low,high,minus_A,minus_A_low,minus_A_high
+A,0.693,0.615,0.762,0.0,0.0,0.0
+A + LoRA from A,0.653,0.574,0.725,-4.0,-10.0,2.0
+A + LoRA from D,0.633,0.554,0.706,-6.0,-14.667,2.0
+A + SAC noise,0.747,0.672,0.81,5.333,-7.333,16.667
