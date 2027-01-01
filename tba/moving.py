@@ -34,7 +34,7 @@ def run_moving(robot: Robot, K, speed, episodes, angles, policy, pool, judge, ta
     active, now, old = {}, {}, {}  # simulator -> episode, (obs, sentence, max_steps), rest of the old movement
 
     def start(ws):
-        ws = [w for w in ws if waiting]
+        ws = list(ws)[:len(waiting)]
         for w in ws:
             i = waiting.pop()
             e = active[w] = episodes[i]

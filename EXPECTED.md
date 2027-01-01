@@ -68,3 +68,8 @@ We expect the trends to be negative, but too small to be sure with 1,800 tests. 
 Not allowed after the run: other tasks, speeds, starts or another way to compute the trend.
 
 Bug check before the run: robot D on 4 tuning starts in the moving world, only to see that the code works (not used for any choice).
+
+## Step 8, second SAC run (written 2027-01-01, before it started)
+Run 1 failed: the critic's values grew to 326 although the reward is at most 1, and success fell from about 60% to 0%. Our memory guard stopped it after 105 minutes.
+One more run of 2 hours, with two changes: the critic's target is cut to 0..1 and has no entropy part, and the policy must stay closer to normal noise (target entropy +35 instead of -17.5).
+The data also moves from the GPU to normal memory. There is no third run. What I expect: no collapse; a gain over A is possible but not likely in 2 hours.

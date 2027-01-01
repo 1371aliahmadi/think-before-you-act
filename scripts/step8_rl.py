@@ -43,7 +43,7 @@ if __name__ == "__main__":
     if os.path.exists(SAVED):  # continue after a restart
         c = torch.load(SAVED, weights_only=False)
         agent.load(c["agent"])
-        buf, rows, rounds, best_rate, before = {k: [v] for k, v in c["data"].items()}, c["rows"], c["rounds"], c["best_rate"], c["seconds"]
+        buf, rows, rounds, best_rate, before = {k: [v.cpu()] for k, v in c["data"].items()}, c["rows"], c["rounds"], c["best_rate"], c["seconds"]
         rng.bit_generator.state = c["rng"]
         print("continue after round", rounds, flush=True)
     begin -= before
@@ -63,13 +63,14 @@ if __name__ == "__main__":
             done = torch.zeros(n, device="cuda")
             done[-1] = 1.0
             for k, v in dict(o=o[:-1], a=a.clamp(-0.999, 0.999), r=r, o2=o[1:], done=done).items():
-                buf[k].append(v)
+                buf[k].append(v.cpu())  # the data stays in normal memory, only small batches go to the GPU
         data = {k: torch.cat(v) for k, v in buf.items()}
+        buf = {k: [v] for k, v in data.items()}
         info = {}
         if rounds + 1 >= WARMUP_ROUNDS:
             for _ in range(sum(len(e.log) - 1 for e in eps) * 2):  # 2 updates per new look
-                i = torch.randint(len(data["r"]), (BATCH,), device="cuda")
-                info = agent.update(*(data[k][i] for k in ("o", "a", "r", "o2", "done")))
+                i = torch.randint(len(data["r"]), (BATCH,))
+                info = agent.update(*(data[k][i].cuda() for k in ("o", "a", "r", "o2", "done")))
         rounds += 1
         row = dict(round=rounds, episodes=rounds * PER_ROUND, minutes=round((time.time() - begin) / 60, 1),
                    train_success=np.mean([e.success for e in eps]), **info)

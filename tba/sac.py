@@ -19,7 +19,7 @@ def mlp(i, o, width=512):
 
 
 class SAC:
-    def __init__(self, obs, gamma=0.98, lr=3e-4, target_entropy=-0.25 * ACT, device="cuda"):
+    def __init__(self, obs, gamma=0.98, lr=3e-4, target_entropy=0.5 * ACT, device="cuda"):
         self.actor = mlp(obs, 2 * ACT).to(device)
         nn.init.zeros_(self.actor[-1].weight)  # start: mean 0, noise of about normal size
         nn.init.zeros_(self.actor[-1].bias)
@@ -59,8 +59,8 @@ class SAC:
     def update(self, o, a, r, o2, done):
         alpha = self.log_alpha.exp().detach()
         with torch.no_grad():  # value of the next look: the more careful of two critics
-            a2, logp2 = self.act(o2)
-            target = r + self.gamma * (1 - done) * (self.q(self.slow, o2, a2).min(0).values - alpha * logp2)
+            a2, _ = self.act(o2)
+            target = (r + self.gamma * (1 - done) * self.q(self.slow, o2, a2).min(0).values).clamp(0, 1)  # a chance of success: never above 1
         loss_c = ((self.q(self.critics, o, a) - target) ** 2).mean()
         self.opt_c.zero_grad(), loss_c.backward(), self.opt_c.step()
         new, logp = self.act(o)
